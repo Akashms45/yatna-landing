@@ -56,18 +56,18 @@ const FOOTER_CONTENT = {
         href: '/about',
         targetId: 'about',
       },
-      {
-        label: ['Poojas', 'Poojas', 'Poojas'],
-        href: '/poojas',
-        targetId: 'poojas',
-      },
+      // {
+      //   label: ['Poojas', 'Poojas', 'Poojas'],
+      //   href: '/poojas',
+      //   targetId: 'poojas',
+      // },
       {
         label: ['Poornaphala', 'Poornaphala', 'Poornaphala'],
         href: '/poornaphala',
         targetId: 'poornaphala',
       },
     ],
-    playStoreUrl: 'https://play.google.com/store/apps',
+    playStoreUrl: 'https://play.google.com/store/apps/details?id=com.smbstudios.yatna',
   },
 
   bottomBar: {

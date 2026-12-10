@@ -539,8 +539,8 @@ export default function Poojas({ langIndex = 0 }) {
   const cardsTrackRef = useRef(null);
   const bgTrackRef = useRef(null);
 
-  // Custom Cursor state (View bubble from reference image)
-  const [cursorPos, setCursorPos] = useState({ x: -200, y: -200 });
+  // Custom Cursor state (View bubble updated via direct ref for zero re-renders)
+  const cursorBubbleRef = useRef(null);
   const [isHoveringCard, setIsHoveringCard] = useState(false);
 
   // Simple popup modal on click
@@ -558,7 +558,10 @@ export default function Poojas({ langIndex = 0 }) {
   };
 
   const handleMouseMove = useCallback((e) => {
-    setCursorPos({ x: e.clientX, y: e.clientY });
+    if (cursorBubbleRef.current) {
+      cursorBubbleRef.current.style.left = `${e.clientX}px`;
+      cursorBubbleRef.current.style.top = `${e.clientY}px`;
+    }
   }, []);
 
   // ---------------------------------------------------------------------------
@@ -629,11 +632,12 @@ export default function Poojas({ langIndex = 0 }) {
       {/* Appears when hovering over any pooja card (Desktop only)            */}
       {/* =================================================================== */}
       <div
+        ref={cursorBubbleRef}
         aria-hidden="true"
-        className="hidden md:block fixed pointer-events-none z-50 transition-opacity duration-200"
+        className="hidden md:block fixed pointer-events-none z-50"
         style={{
-          left: `${cursorPos.x}px`,
-          top: `${cursorPos.y}px`,
+          left: '-200px',
+          top: '-200px',
           opacity: isHoveringCard ? 1 : 0,
           transform: `translate(-50%, -50%) scale(${isHoveringCard ? 1 : 0.3})`,
           transition: 'transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease-out',

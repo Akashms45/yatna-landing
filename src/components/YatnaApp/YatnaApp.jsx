@@ -429,10 +429,11 @@ export default function YatnaApp({ langIndex = 0 }) {
           >
             <div className="w-full max-w-[260px] xs:max-w-[320px] sm:max-w-[420px] md:max-w-[520px] lg:max-w-[580px] xl:max-w-[620px]">
               <img
-                src="/yatnaapp.png"
+                src="/yatnaapp.webp"
                 alt="Yatna Mobile App Mockup"
                 className="w-full h-auto object-contain block drop-shadow-[0_20px_45px_rgba(48,37,31,0.20)] select-none pointer-events-none"
                 loading="lazy"
+                decoding="async"
               />
             </div>
           </div>

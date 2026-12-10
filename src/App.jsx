@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Hero from './components/Hero';
 import About from './components/About';
-import Poojas from './components/Poojas';
+// import Poojas from './components/Poojas';
 import Poornaphala from './components/Poornaphala';
 import YatnaApp from './components/YatnaApp';
 import Footer from './components/Footer';
@@ -49,8 +49,8 @@ export default function App() {
       // If opening an in-page section directly (e.g. from Google Search), scroll smoothly to it
       if (path === '/about') {
         setTimeout(() => scrollToSection('about'), 400);
-      } else if (path === '/poojas') {
-        setTimeout(() => scrollToSection('poojas'), 400);
+      // } else if (path === '/poojas') {
+      //   setTimeout(() => scrollToSection('poojas'), 400);
       } else if (path === '/poornaphala') {
         setTimeout(() => scrollToSection('poornaphala'), 400);
       }
@@ -68,8 +68,8 @@ export default function App() {
       if (!isPrivacy) {
         if (path === '/about') {
           setTimeout(() => scrollToSection('about'), 100);
-        } else if (path === '/poojas') {
-          setTimeout(() => scrollToSection('poojas'), 100);
+        // } else if (path === '/poojas') {
+        //   setTimeout(() => scrollToSection('poojas'), 100);
         } else if (path === '/poornaphala') {
           setTimeout(() => scrollToSection('poornaphala'), 100);
         } else if (path === '/') {
@@ -109,7 +109,7 @@ export default function App() {
         <Hero langIndex={langIndex} setLangIndex={setLangIndex} />
       </CurtainReveal>
       <About langIndex={langIndex} />
-      <Poojas langIndex={langIndex} />
+      {/* <Poojas langIndex={langIndex} /> */}
       <Poornaphala langIndex={langIndex} />
       <YatnaApp langIndex={langIndex} />
       <Footer langIndex={langIndex} onOpenPrivacy={handleOpenPrivacy} />

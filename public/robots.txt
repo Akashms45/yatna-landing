@@ -1,5 +1,11 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://yatna-landing-jvy1.vercel.app/sitemap.xml
+# Explicitly allow major search engine crawlers
+User-agent: Googlebot
+Allow: /
 
+User-agent: Bingbot
+Allow: /
+
+Sitemap: https://yatna-landing-jvy1.vercel.app/sitemap.xml

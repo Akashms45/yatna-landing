@@ -143,10 +143,10 @@ export default function About({ langIndex = 0 }) {
                 </mask>
               </defs>
 
-              {/* LAYER 1: Outline Base Image (about1.png) */}
+              {/* LAYER 1: Outline Base Image (about1.webp) */}
               <image
-                href="/about1.png"
-                xlinkHref="/about1.png"
+                href="/about1.webp"
+                xlinkHref="/about1.webp"
                 x="0"
                 y="0"
                 width="1145"
@@ -154,10 +154,10 @@ export default function About({ langIndex = 0 }) {
                 preserveAspectRatio="xMidYMid meet"
               />
 
-              {/* LAYER 2: Colored Image (about2.png) slightly bigger & shifted slightly right */}
+              {/* LAYER 2: Colored Image (about2.webp) slightly bigger & shifted slightly right */}
               <image
-                href="/about2.png"
-                xlinkHref="/about2.png"
+                href="/about2.webp"
+                xlinkHref="/about2.webp"
                 x="-7"
                 y="-26"
                 width="1162"

@@ -181,8 +181,10 @@ export default function Poornaphala({ langIndex = 0 }) {
         className="absolute bottom-0 left-0 w-[85px] sm:w-[110px] md:w-[135px] lg:w-[155px] pointer-events-none z-0 select-none opacity-90 -translate-x-1"
       >
         <img
-          src="/thread.png"
+          src="/thread.webp"
           alt=""
+          loading="lazy"
+          decoding="async"
           className="w-full h-auto object-contain object-bottom-left block drop-shadow-[0_8px_20px_rgba(230,81,0,0.25)]"
         />
       </div>
@@ -243,10 +245,11 @@ export default function Poornaphala({ langIndex = 0 }) {
         >
           <div className="w-full max-w-[240px] xs:max-w-[280px] sm:max-w-[380px] md:max-w-[460px] lg:max-w-[580px] flex items-center justify-center">
             <img
-              src="/poornapala.png"
+              src="/poornapala.webp"
               alt="Poornaphala Seva - 16-Day Coconut Vow"
               className="w-full h-auto max-h-[82vh] object-contain block drop-shadow-[0_20px_45px_rgba(116,44,37,0.18)] select-none pointer-events-none"
               loading="lazy"
+              decoding="async"
             />
           </div>
         </div>

@@ -3,6 +3,12 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Menu, X } from 'lucide-react';
 import { LOGO_PATH } from '../../assets/logoData';
+import {
+  HERO_ARCH_SHAPE_PATH,
+  HERO_OUTER_VINE_PATH,
+  LOTUS_MOTIF_PATHS,
+  HERO_LOTUS_MOTIFS,
+} from './heroArchDecor';
 
 // Register GSAP plugins safely
 if (typeof window !== 'undefined') {
@@ -11,6 +17,16 @@ if (typeof window !== 'undefined') {
 
 // Three clean languages for instant single-click cycling (no dropdown, no border, no bg)
 const LANGUAGES = ['ಕನ್ನಡ', 'English', 'हिन्दी'];
+
+// Karya Siddhi Hanuman Shloka displayed on the left center of the Hero stage
+const HERO_SHLOKA = [
+  // 0: Kannada
+  'ತ್ವಮಸ್ಮಿನ್ ಕಾರ್ಯನಿರ್ಯೋಗೇ\nಪ್ರಮಾಣಂ ಹರಿಸತ್ತಮ\nಹನುಮಾನ್! ಯತ್ನಮಾಸ್ಥಾಯ\nದುಃಖಕ್ಷಯ ಕರೋ ಭವ',
+  // 1: English
+  'tvamasmin kāryaniryōgē\npramāṇaṁ harisattama\nhanumān! yatnamāsthāya\nduḥkhakṣaya karō bhava',
+  // 2: Hindi
+  'त्वमस्मिन् कार्यनिर्योगे\nप्रमाणं हरिसत्तम\nहनुमान्! यत्नमास्थाय\nदुःखक्षय करो भव',
+];
 
 // WebGL2 Shaders for authentic noise-dissolve ink reveal
 const VERTEX_SRC = `#version 300 es
@@ -83,11 +99,15 @@ export default function Hero({ langIndex = 0, setLangIndex }) {
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
   const glProgressRef = useRef(0);
+  const drawWebGLRef = useRef(null);
 
   // Logo element refs
   const logoWrapperRef = useRef(null);
   const logoGroupRef = useRef(null);
   const emblemPathRef = useRef(null);
+  const heroHanumanRef = useRef(null);
+  const heroShlokaRef = useRef(null);
+  const heroCamelRef = useRef(null);
 
   // Navbar element refs
   const appNameRef = useRef(null);
@@ -134,16 +154,16 @@ export default function Hero({ langIndex = 0, setLangIndex }) {
   };
 
   // Scroll directly to the Poojas section
-  const scrollToPoojas = () => {
-    setActiveNav('Poojas');
-    const poojasEl = document.getElementById('poojas');
-    if (poojasEl) {
-      poojasEl.scrollIntoView({ behavior: 'smooth' });
-    }
-    if (typeof window !== 'undefined' && window.location.pathname !== '/poojas') {
-      window.history.pushState(null, '', '/poojas');
-    }
-  };
+  // const scrollToPoojas = () => {
+  //   setActiveNav('Poojas');
+  //   const poojasEl = document.getElementById('poojas');
+  //   if (poojasEl) {
+  //     poojasEl.scrollIntoView({ behavior: 'smooth' });
+  //   }
+  //   if (typeof window !== 'undefined' && window.location.pathname !== '/poojas') {
+  //     window.history.pushState(null, '', '/poojas');
+  //   }
+  // };
 
   // Scroll to Poorna Phala
   const scrollToPoornaphala = () => {
@@ -227,20 +247,15 @@ export default function Hero({ langIndex = 0, setLangIndex }) {
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
 
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
-    resize();
-
     // Warm cream #F7F0E3 normalized to 0..1
     const r = 0xf7 / 255;
     const g = 0xf0 / 255;
     const b = 0xe3 / 255;
     const seed = 42.0;
 
-    const rafRef = { current: 0 };
     const isMounted = { current: true };
 
-    const render = () => {
+    const drawFrame = () => {
       if (!isMounted.current) return;
 
       gl.useProgram(prog);
@@ -259,15 +274,23 @@ export default function Hero({ langIndex = 0, setLangIndex }) {
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
-
-      rafRef.current = requestAnimationFrame(render);
     };
 
-    rafRef.current = requestAnimationFrame(render);
+    drawWebGLRef.current = drawFrame;
+
+    const handleResize = () => {
+      resize();
+      drawFrame();
+    };
+
+    const ro = new ResizeObserver(handleResize);
+    ro.observe(canvas);
+    resize();
+    drawFrame();
 
     return () => {
       isMounted.current = false;
-      cancelAnimationFrame(rafRef.current);
+      drawWebGLRef.current = null;
       ro.disconnect();
       gl.deleteProgram(prog);
       gl.deleteShader(vs);
@@ -354,10 +377,56 @@ export default function Hero({ langIndex = 0, setLangIndex }) {
           ease: 'power1.inOut',
           onUpdate: () => {
             glProgressRef.current = inkProgress.val;
+            drawWebGLRef.current?.();
           },
         },
         0.40
       );
+
+      // 3b. Centered Hanuman arch subtly settles upward from bottom as the ink dissolve reveals it
+      if (heroHanumanRef.current) {
+        tl.fromTo(
+          heroHanumanRef.current,
+          { scale: 0.94, y: 18 },
+          {
+            scale: 1,
+            y: 0,
+            duration: 0.45,
+            ease: 'power2.out',
+          },
+          0.40
+        );
+      }
+
+      // 3c. Sacred Karya Siddhi Shloka fades in smoothly on the left center
+      if (heroShlokaRef.current) {
+        tl.fromTo(
+          heroShlokaRef.current,
+          { opacity: 0, x: -24 },
+          {
+            opacity: 1,
+            x: 0,
+            duration: 0.35,
+            ease: 'power2.out',
+          },
+          0.48
+        );
+      }
+
+      // 3d. Camel silhouette settles in on the right center bottom alongside the reveal
+      if (heroCamelRef.current) {
+        tl.fromTo(
+          heroCamelRef.current,
+          { opacity: 0, x: 24 },
+          {
+            opacity: 1,
+            x: 0,
+            duration: 0.4,
+            ease: 'power2.out',
+          },
+          0.46
+        );
+      }
 
       // 4. Logo shifts color from Brick Red (#9E3D2F) to Muted Gold (#C79A45)
       tl.to(
@@ -449,9 +518,111 @@ export default function Hero({ langIndex = 0, setLangIndex }) {
         className="sticky top-0 w-full h-screen overflow-hidden select-none"
       >
         {/* ============================================================ */}
-        {/* LAYER 1: Deep Brick Red (#742C25) Underneath                 */}
+        {/* LAYER 1: Deep Brick Red (#742C25) + Bottom Cusp-Ogee Arch    */}
+        {/* Pure cream (#F7F0E3) shape + Golden Lotus Vine Outer Border  */}
         {/* ============================================================ */}
-        <div className="absolute inset-0 bg-[#742C25] z-0 pointer-events-none" />
+        <div className="absolute inset-0 bg-[#742C25] z-0 pointer-events-none flex items-end justify-center px-2 sm:px-4">
+          <div
+            ref={heroHanumanRef}
+            className="flex items-end justify-center origin-bottom will-change-transform"
+          >
+            <svg
+              viewBox="-56 -64 768 944"
+              className="h-[46vh] xs:h-[50vh] sm:h-[54vh] md:h-[58vh] lg:h-[62vh] w-auto max-w-[94vw] block drop-shadow-[0_-10px_45px_rgba(0,0,0,0.32)]"
+              preserveAspectRatio="xMidYMax meet"
+              aria-label="Sri Karya Siddhi Anjaneya Swamy within sacred cusp temple arch framed by golden lotus vine"
+            >
+              <defs>
+                <clipPath id="heroMandapaClip">
+                  <path d={HERO_ARCH_SHAPE_PATH} />
+                </clipPath>
+              </defs>
+
+              {/* Flowing Golden Lotus Vine Design wrapping outside the arch border */}
+              <g id="hero-outer-lotus-vine" className="pointer-events-none">
+                <path
+                  d={HERO_OUTER_VINE_PATH}
+                  fill="none"
+                  stroke="#C79A45"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                {HERO_LOTUS_MOTIFS.map((m) => (
+                  <g
+                    key={m.key}
+                    transform={`translate(${m.x}, ${m.y}) rotate(${m.angle}) scale(${m.scale})`}
+                    fill="#C79A45"
+                  >
+                    <path
+                      d={LOTUS_MOTIF_PATHS.stem}
+                      fill="none"
+                      stroke="#C79A45"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                    />
+                    <path d={LOTUS_MOTIF_PATHS.bud} />
+                    <path d={LOTUS_MOTIF_PATHS.leftLeaf} />
+                    <path d={LOTUS_MOTIF_PATHS.rightLeaf} />
+                  </g>
+                ))}
+              </g>
+
+              {/* Pure solid cream (#F7F0E3) cusp-ogee arch silhouette */}
+              <path d={HERO_ARCH_SHAPE_PATH} fill="#F7F0E3" />
+
+              {/* Sacred Anjaneya idol clipped cleanly inside the arch touching its edges */}
+              <image
+                href="/karya.png"
+                x="36"
+                y="88"
+                width="594"
+                height="792"
+                preserveAspectRatio="xMidYMax meet"
+                clipPath="url(#heroMandapaClip)"
+              />
+            </svg>
+          </div>
+        </div>
+
+        {/* ============================================================ */}
+        {/* RIGHT SIDE CENTER BOTTOM: Sacred Camel Silhouette (/camel.png) */}
+        {/* Faces left toward Sri Karya Siddhi Anjaneya Swamy at bottom  */}
+        {/* ============================================================ */}
+        <div
+          ref={heroCamelRef}
+          className="absolute z-[5] pointer-events-none select-none opacity-0 bottom-0 right-1.5 sm:right-3 md:right-0 md:left-[calc(50%+23vh)] lg:left-[calc(50%+25vh)] flex items-end justify-center px-1 sm:px-3"
+        >
+          <img
+            src="/camel.png"
+            alt="Camel Silhouette"
+            className="w-[82px] xs:w-[98px] sm:w-[132px] md:w-[170px] lg:w-[220px] xl:w-[260px] h-auto object-contain object-bottom select-none pointer-events-none"
+            decoding="async"
+          />
+        </div>
+
+        {/* ============================================================ */}
+        {/* LEFT CENTER SACRED SHLOKA (Multilingual: KN / EN / HI)       */}
+        {/* Left-center on md+, gracefully centered above arch on mobile */}
+        {/* ============================================================ */}
+        <div
+          ref={heroShlokaRef}
+          className="absolute z-20 pointer-events-none select-none opacity-0 left-0 right-0 top-20 px-4 text-center md:text-left md:right-auto md:top-1/2 md:-translate-y-1/2 md:left-6 lg:left-12 xl:left-20 md:max-w-[270px] lg:max-w-[360px] xl:max-w-[440px]"
+        >
+          <div className="inline-block md:border-l-2 md:border-[#C79A45]/80 md:pl-4 lg:pl-5">
+            <p
+              className="font-serif font-semibold text-[#FFF9EE] text-sm xs:text-base sm:text-lg md:text-lg lg:text-xl xl:text-[26px] leading-relaxed tracking-wide whitespace-pre-line drop-shadow-sm"
+              style={{
+                fontFamily:
+                  currentLang === 0
+                    ? "'Noto Serif Kannada', 'Tiro Kannada', 'Malige', serif"
+                    : "'Cinzel', 'Malige', serif",
+              }}
+            >
+              {HERO_SHLOKA[currentLang] || HERO_SHLOKA[0]}
+            </p>
+          </div>
+        </div>
 
         {/* ============================================================ */}
         {/* LAYER 2: WebGL Noise Dissolve Veil in Warm Cream (#F7F0E3)   */}
@@ -529,12 +700,12 @@ export default function Hero({ langIndex = 0, setLangIndex }) {
               title="Return to top"
             />
 
-            {/* Right Wing (Poojas, Poornaphala) - flex-1, left-aligned with symmetric padding */}
+            {/* Right Wing (Poornaphala) - flex-1, left-aligned with symmetric padding */}
             <nav
               ref={rightNavRef}
               className="flex-1 flex items-center justify-start gap-6 sm:gap-8 md:gap-10 opacity-0 pointer-events-auto pl-8 sm:pl-12 md:pl-14"
             >
-              <button
+              {/* <button
                 type="button"
                 onClick={scrollToPoojas}
                 className={`text-xs sm:text-sm font-serif tracking-wider transition-all duration-200 cursor-pointer whitespace-nowrap ${
@@ -544,7 +715,7 @@ export default function Hero({ langIndex = 0, setLangIndex }) {
                 }`}
               >
                 Poojas
-              </button>
+              </button> */}
               <button
                 type="button"
                 onClick={scrollToPoornaphala}
@@ -644,7 +815,7 @@ export default function Hero({ langIndex = 0, setLangIndex }) {
                   <span>About</span>
                   <span className="text-xs text-[#C79A45]">✦</span>
                 </button>
-                <button
+                {/* <button
                   type="button"
                   onClick={() => {
                     setActiveNav('Poojas');
@@ -659,7 +830,7 @@ export default function Hero({ langIndex = 0, setLangIndex }) {
                 >
                   <span>Poojas & Sevas</span>
                   <span className="text-xs text-[#C79A45]">✦</span>
-                </button>
+                </button> */}
                 <button
                   type="button"
                   onClick={() => {
