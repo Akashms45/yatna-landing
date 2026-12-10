@@ -1,7 +1,7 @@
 {
   "name": "Yatna — A Companion on the Path of Devotion",
   "short_name": "Yatna",
-  "description": "Connecting devotees with sacred temple poojas, authentic sevas, and divine blessings across Karnataka.",
+  "description": "Connecting devotees with Sri Karya Siddhi Anjaneya Swamy Temple, the 16-day Poorna Phala vow, mantra chanting, and divine blessings.",
   "start_url": "/",
   "icons": [
     {
@@ -17,6 +17,14 @@
       "purpose": "maskable any"
     }
   ],
+  "related_applications": [
+    {
+      "platform": "play",
+      "url": "https://play.google.com/store/apps/details?id=com.smbstudios.yatna",
+      "id": "com.smbstudios.yatna"
+    }
+  ],
+  "prefer_related_applications": false,
   "theme_color": "#742C25",
   "background_color": "#F7F0E3",
   "display": "standalone"
